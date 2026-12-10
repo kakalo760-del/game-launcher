@@ -39,14 +39,18 @@ Folders, skip-list and emulator options are all in **⚙ Settings**.
 | | / | search |
 
 ## Emulators
-Put **portable** copies in `emulators\` so their settings, memory cards and saves stay on G::
-- `emulators\duckstation` — DuckStation (PS1). Add an empty `portable.txt` next to the exe. PS1 BIOS files go in its `bios` folder.
-- `emulators\pcsx2` — PCSX2 (PS2), portable build (add `portable.ini` if the build doesn't have it). PS2 BIOS in its `bios` folder.
-- `emulators\rpcs3` — RPCS3 (PS3), always portable. Install the PS3 firmware once from RPCS3's File menu.
-- `emulators\ppsspp` — PPSSPP (PSP), the zip version.
+Installed 2026-12-10 as **portable** copies in `emulators\` (not in git), so their settings, memory cards and saves stay on G::
+| Folder | Emulator | Version | Portable via | Still needed |
+|---|---|---|---|---|
+| `emulators\duckstation` | DuckStation (PS1) | latest build | `portable.txt` | PS1 BIOS (e.g. `scph5501.bin`) in `bios\` |
+| `emulators\pcsx2` | PCSX2 (PS2) | 2.8.2 | `portable.ini` | PS2 BIOS (e.g. `SCPH-xxxxx.bin`) in `bios\` |
+| `emulators\rpcs3` | RPCS3 (PS3) | 0.0.44-20769 | always portable | nothing: Sony's PS3 firmware is installed |
+| `emulators\ppsspp` | PPSSPP (PSP) | 2.0 | zip build (`memstick\`) | nothing |
 
-Until DuckStation/PCSX2 are there, PS2 falls back to the old copy in `D:\Games\pcsx2-2-1-141`.
-BIOS and firmware files have to be dumped from your own consoles; the launcher doesn't include any.
+Each one also has a first-run setup wizard (controller, graphics); run it once by starting the `.exe`.
+BIOS files have to be dumped from your own consoles; the launcher doesn't include any.
+
+**After a Windows reinstall** install the *Microsoft Visual C++ 2015–2022 Redistributable (x64)* again; RPCS3 and PCSX2 need it. Everything else in this folder keeps working.
 
 ## Dev
 - `npm run check` — print what the scanner finds without opening the window.
