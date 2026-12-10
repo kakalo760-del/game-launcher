@@ -3,7 +3,7 @@ const $ = (s, el = document) => el.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 const PLATFORMS = {
-  pc: 'PC', manual: 'PC', steam: 'Steam', riot: 'Riot', ps1: 'PS1', ps2: 'PS2', ps3: 'PS3', psp: 'PSP',
+  pc: 'PC', manual: 'PC', steam: 'Steam', riot: 'Riot', ps1: 'PS1', ps2: 'PS2', ps3: 'PS3', ps4: 'PS4', psp: 'PSP',
 };
 const FILTERS = [
   { id: 'all', label: 'All' },
@@ -15,9 +15,11 @@ const FILTERS = [
   { id: 'ps1', label: 'PS1' },
   { id: 'ps2', label: 'PS2' },
   { id: 'ps3', label: 'PS3' },
+  { id: 'ps4', label: 'PS4' },
   { id: 'psp', label: 'PSP' },
   { id: 'hidden', label: 'Hidden', optional: true },
   { id: 'missing', label: 'Missing', optional: true },
+  { id: 'store', label: '🛒 Store', special: true },
 ];
 
 const S = {
@@ -98,7 +100,7 @@ function renderFilters() {
   const counts = Object.fromEntries(FILTERS.map((f) => [f.id, S.games.filter((g) => matchesFilter(g, f.id)).length]));
   $('#filters').innerHTML = FILTERS
     .filter((f) => !f.optional || counts[f.id] > 0 || S.filter === f.id)
-    .map((f) => `<button class="chip${S.filter === f.id ? ' on' : ''}" data-f="${f.id}">${esc(f.label)}<span class="n">${counts[f.id]}</span></button>`)
+    .map((f) => `<button class="chip${S.filter === f.id ? ' on' : ''}${f.special ? ' special' : ''}" data-f="${f.id}">${esc(f.label)}${f.special ? '' : `<span class="n">${counts[f.id]}</span>`}</button>`)
     .join('');
   const tags = [...new Set(S.games.flatMap((g) => g.tags || []))].sort();
   if (S.tag && !tags.includes(S.tag)) S.tag = '';
@@ -107,8 +109,17 @@ function renderFilters() {
   $('#sort').value = S.sort;
 }
 
+const CONSOLE_IDS = ['ps1', 'ps2', 'ps3', 'ps4', 'psp'];
+
 function render() {
   renderFilters();
+  // Theme the whole window for the console tab (or the store).
+  document.body.dataset.theme = CONSOLE_IDS.includes(S.filter) ? S.filter : (S.filter === 'store' ? 'store' : '');
+  const inStore = S.filter === 'store';
+  for (const id of ['#grid', '#count', '#empty', '#recent-row']) $(id).classList.toggle('store-off', inStore);
+  $('#store').classList.toggle('hidden', !inStore);
+  if (inStore) { closeDetail(); $('#front').classList.add('hidden'); renderStore(); updateHints(); return; }
+  renderFront();
   S.list = computeList();
   if (!S.list.some((g) => g.id === S.focusId)) S.focusId = S.list[0]?.id ?? null;
 
@@ -150,6 +161,10 @@ function updateBackdrop() {
 }
 
 function updateHints() {
+  if (S.filter === 'store') {
+    $('#hints').innerHTML = `<span class="focus-title">Homebrew store<small>Free homebrew for your consoles</small></span><span><kbd>A</kbd>Install / Play</span><span><kbd>Y</kbd>Project page</span><span><kbd>LB</kbd><kbd>RB</kbd>Category</span>`;
+    return;
+  }
   const g = focused();
   const title = g ? `<span class="focus-title">${esc(g.title)}<small>${esc(PLATFORMS[g.platform] || '')} · ${fmtTime(g.playtimeSec)} played</small></span>` : '<span class="focus-title"></span>';
   $('#hints').innerHTML = S.detailOpen
@@ -406,6 +421,7 @@ function padFocusDetail(i) {
 function action(a) {
   const dlgOpen = $('#settings').open;
   if (dlgOpen) return;
+  if (S.filter === 'store' && !['prev', 'next', 'couch'].includes(a)) return storeAction(a);
   if (S.detailOpen && S.couch) {
     if (a === 'up' || a === 'left') return padFocusDetail(padIdx - 1);
     if (a === 'down' || a === 'right') return padFocusDetail(padIdx + 1);

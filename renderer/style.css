@@ -157,3 +157,94 @@ body.couch #detail { top: 0; width: 520px; box-shadow: -20px 0 60px rgba(0,0,0,.
 body.couch #detail .hero { height: 290px; }
 body.couch #detail .play { font-size: 20px; padding: 16px; }
 body.couch #detail .pad-focus { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+/* ==========================================================
+   Console home screens ("fronts") and themes per console.
+   Each console gets its own colours and background pattern; original designs.
+   ========================================================== */
+.store-off { display: none !important; }
+.chip.special { border-color: var(--accent); color: var(--accent-2); }
+.chip.special.on { color: #1a0d05; }
+
+#front { position: relative; margin: -20px -26px 22px; padding: 34px 26px 26px; overflow: hidden; border-bottom: 1px solid var(--line); background: var(--front-bg, var(--bg-2)); }
+#front::before { content: ""; position: absolute; inset: 0; background: var(--front-pattern, none); opacity: var(--front-pattern-opacity, 1); pointer-events: none; }
+#front::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(0,0,0,.55), transparent 65%); pointer-events: none; }
+.front-inner { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(280px, 1fr); gap: 18px 34px; align-items: start; }
+.front-title { grid-row: span 2; }
+.front-year { font: 700 12px/1 Consolas, monospace; letter-spacing: .3em; color: var(--accent-2); margin-bottom: 10px; }
+.front-title h1 { margin: 0 0 8px; font-size: 44px; line-height: 1; font-weight: var(--front-weight, 800); letter-spacing: var(--front-tracking, -.01em); text-transform: var(--front-case, none); font-family: var(--front-font, inherit); }
+.front-title p { margin: 0 0 18px; color: #c9cede; max-width: 560px; line-height: 1.5; }
+.front-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.front-actions button { background: rgba(0,0,0,.35); backdrop-filter: blur(6px); }
+.front-actions button.accent { background: var(--accent); }
+.front-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.fs { background: rgba(0,0,0,.35); border: 1px solid rgba(255,255,255,.07); border-radius: 10px; padding: 10px 12px; backdrop-filter: blur(6px); min-width: 0; }
+.fs b { display: block; font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fs span { font-size: 11px; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
+.front-sys { display: grid; gap: 6px; }
+.sys { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; font-size: 13px; background: rgba(0,0,0,.3); border-radius: 8px; padding: 7px 11px; }
+.sys > span { color: var(--muted); width: 110px; font-size: 11px; text-transform: uppercase; letter-spacing: .1em; }
+.sys .ok { color: var(--ok); } .sys .bad { color: var(--warn); } .sys .dim { color: var(--muted); }
+.sys .path { font: 12px Consolas, monospace; font-weight: 400; color: #cfd4e0; word-break: break-all; }
+.sys small { width: 100%; padding-left: 120px; color: var(--muted); font-size: 11.5px; }
+@media (max-width: 1100px) { .front-inner { grid-template-columns: 1fr; } .front-title { grid-row: auto; } }
+
+/* PS1: warm grey plastic, CRT scanlines */
+body[data-theme="ps1"] { --accent: #d8cfbd; --accent-2: #f0e6d0; }
+body[data-theme="ps1"] #front { --front-bg: linear-gradient(135deg, #3a3833 0%, #1d1c1a 70%); --front-pattern: repeating-linear-gradient(0deg, rgba(0,0,0,.28) 0 1px, transparent 1px 3px); --front-font: Consolas, "Courier New", monospace; --front-case: uppercase; --front-tracking: .06em; }
+body[data-theme="ps1"] .tile.focus { outline-color: #f0e6d0; box-shadow: 0 10px 30px rgba(240,230,208,.18); }
+
+/* PS2: deep night blue, glowing vertical light columns */
+body[data-theme="ps2"] { --accent: #4f7dff; --accent-2: #9db6ff; }
+body[data-theme="ps2"] #front { --front-bg: radial-gradient(ellipse at 70% 120%, #1a2a7a 0%, #070a1c 60%); --front-pattern: repeating-linear-gradient(90deg, transparent 0 46px, rgba(110,150,255,.10) 46px 48px, transparent 48px 120px); --front-weight: 300; --front-tracking: .02em; }
+body[data-theme="ps2"] .tile.focus { box-shadow: 0 10px 34px rgba(79,125,255,.35); }
+
+/* PS3: charcoal with silver sheen bands */
+body[data-theme="ps3"] { --accent: #c3cad6; --accent-2: #eef1f6; }
+body[data-theme="ps3"] #front { --front-bg: linear-gradient(160deg, #2b2e35 0%, #0f1013 75%); --front-pattern: linear-gradient(172deg, transparent 38%, rgba(255,255,255,.07) 42%, transparent 47%, transparent 58%, rgba(255,255,255,.05) 61%, transparent 66%); --front-weight: 300; }
+body[data-theme="ps3"] .tile.focus { outline-color: #eef1f6; box-shadow: 0 10px 34px rgba(238,241,246,.18); }
+
+/* PS4: navy with soft bokeh light */
+body[data-theme="ps4"] { --accent: #2f8cff; --accent-2: #8cc4ff; }
+body[data-theme="ps4"] #front { --front-bg: linear-gradient(120deg, #0a2a63 0%, #06142f 70%); --front-pattern: radial-gradient(circle at 46% 22%, rgba(120,190,255,.16) 0 34px, transparent 35px), radial-gradient(circle at 54% 78%, rgba(120,190,255,.10) 0 60px, transparent 61px), radial-gradient(circle at 38% 90%, rgba(120,190,255,.08) 0 20px, transparent 21px); --front-weight: 600; }
+body[data-theme="ps4"] .tile.focus { box-shadow: 0 10px 34px rgba(47,140,255,.35); }
+
+/* PSP: glossy black with a chrome reflection band */
+body[data-theme="psp"] { --accent: #a9bdd2; --accent-2: #e2ecf6; }
+body[data-theme="psp"] #front { --front-bg: linear-gradient(180deg, #16181c 0%, #050506 100%); --front-pattern: linear-gradient(180deg, transparent 0 22%, rgba(255,255,255,.08) 22% 23%, rgba(255,255,255,.03) 23% 48%, transparent 48%); --front-weight: 700; --front-tracking: .04em; }
+body[data-theme="psp"] .tile.focus { outline-color: #e2ecf6; }
+
+body[data-theme] .chip.on { color: #0b0d12; }
+body.couch #front { margin: -22px -48px 24px; padding: 30px 48px; }
+body.couch .front-title h1 { font-size: 56px; }
+
+/* ==========================================================
+   Homebrew store
+   ========================================================== */
+.store-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 14px 30px; margin-bottom: 20px; }
+.store-head h1 { margin: 0 0 6px; font-size: 30px; }
+.store-head p { margin: 0; max-width: 720px; line-height: 1.5; }
+.store-plats { display: flex; gap: 6px; flex-wrap: wrap; }
+.store-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px; }
+.store-card { position: relative; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 18px 18px 16px; display: flex; flex-direction: column; gap: 8px; cursor: pointer; transition: transform .15s, box-shadow .15s; overflow: hidden; }
+.store-card::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 4px; background: var(--card-accent, var(--accent)); }
+.store-card[data-theme-card="ps1"] { --card-accent: #d8cfbd; }
+.store-card[data-theme-card="ps2"] { --card-accent: #4f7dff; }
+.store-card[data-theme-card="ps3"] { --card-accent: #c3cad6; }
+.store-card[data-theme-card="ps4"] { --card-accent: #2f8cff; }
+.store-card[data-theme-card="psp"] { --card-accent: #a9bdd2; }
+.store-card.focus { outline: 3px solid var(--accent); outline-offset: 2px; transform: translateY(-2px); box-shadow: 0 12px 30px rgba(0,0,0,.4); }
+.store-card h2 { margin: 2px 0 0; font-size: 20px; }
+.store-card p { margin: 0; color: #c9cede; font-size: 13.5px; line-height: 1.5; }
+.sc-top { display: flex; gap: 6px; }
+.sc-meta { color: var(--muted); font-size: 12.5px; }
+.sc-controls { font-size: 12px; color: var(--muted); background: var(--panel-2); border-radius: 8px; padding: 7px 10px; }
+.sc-controls b { color: var(--text); margin-right: 6px; font-weight: 600; }
+.sc-foot { font-size: 11.5px; }
+.sc-err { color: var(--err); font-size: 12.5px; }
+.sc-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: auto; padding-top: 6px; }
+.dl { flex: 1; min-width: 200px; position: relative; height: 36px; border-radius: 8px; background: var(--panel-2); overflow: hidden; display: flex; align-items: center; padding: 0 12px; font-size: 12.5px; }
+.dl-bar { position: absolute; left: 0; top: 0; bottom: 0; background: color-mix(in srgb, var(--accent) 45%, transparent); transition: width .25s; }
+.dl span { position: relative; }
+.store-empty { grid-column: 1 / -1; text-align: center; padding: 50px 20px; line-height: 1.7; background: var(--panel); border-radius: 14px; }
+body[data-theme="store"] #backdrop-img { opacity: .08; }

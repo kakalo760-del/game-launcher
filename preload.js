@@ -21,10 +21,17 @@ contextBridge.exposeInMainWorld('api', {
   saveSettings: invoke('save-settings'),
   pickFolder: invoke('pick-folder'),
   pickFile: invoke('pick-file'),
+  consoleInfo: invoke('console-info'),
+  openEmulator: invoke('open-emulator'),
+  openRomFolder: invoke('open-rom-folder'),
+  storeList: invoke('store-list'),
+  storeInstall: invoke('store-install'),
+  storeRemove: invoke('store-remove'),
+  openExternal: invoke('open-external'),
   fullscreen: invoke('fullscreen'),
   quit: invoke('quit'),
   on: (channel, fn) => {
-    const ok = ['games', 'toast', 'progress', 'fullscreen'];
+    const ok = ['games', 'toast', 'progress', 'fullscreen', 'store-progress'];
     if (ok.includes(channel)) ipcRenderer.on(channel, (e, payload) => fn(payload));
   },
 });

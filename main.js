@@ -9,6 +9,7 @@ const { launch } = require('./lib/launcher');
 const { Tracker } = require('./lib/tracker');
 const art = require('./lib/art');
 const saves = require('./lib/saves');
+const homebrew = require('./lib/homebrew');
 
 let win;
 let settings = store.loadSettings();
@@ -128,7 +129,9 @@ function createWindow() {
     backgroundColor: '#0b0d12',
     title: 'Game Launcher',
     autoHideMenuBar: true,
-    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: false },
+    // Self-tests render off-screen so screenshots work even when the window is covered or the screen is idle.
+    ...(process.env.GL_SNAPSHOT ? { show: false } : {}),
+    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: false, offscreen: !!process.env.GL_SNAPSHOT },
   });
   win.removeMenu();
   win.loadFile(path.join(__dirname, 'renderer', 'index.html'));
@@ -263,6 +266,63 @@ ipcMain.handle('pick-file', async (e, title) => {
   return r.canceled ? null : r.filePaths[0];
 });
 
+// ---- Console home screens -------------------------------------------------
+// What each console needs besides the emulator, and whether it's there.
+function consoleInfo() {
+  const emus = emulatorStatus(settings);
+  const count = (dir) => { try { return fs.readdirSync(dir).filter((f) => /\.(bin|rom|mec|nvm)$/i.test(f) || /^scph/i.test(f)).length; } catch { return 0; } };
+  const root = settings.emulatorRoot;
+  const sys = {
+    ps1: { label: 'BIOS', ok: count(path.join(root, 'duckstation', 'bios')) > 0, where: path.join(root, 'duckstation', 'bios') },
+    ps2: { label: 'BIOS', ok: count(path.join(root, 'pcsx2', 'bios')) > 0, where: path.join(root, 'pcsx2', 'bios') },
+    ps3: { label: 'Firmware', ok: fs.existsSync(path.join(root, 'rpcs3', 'dev_flash', 'vsh', 'module', 'vsh.self')), where: path.join(root, 'rpcs3', 'dev_flash') },
+    ps4: { label: 'System modules', ok: null, where: path.join(root, 'shadps4', 'user', 'sys_modules'), note: 'Optional; some games need modules dumped from your own PS4.' },
+    psp: { label: 'Firmware', ok: null, where: '', note: 'Not needed.' },
+  };
+  const out = {};
+  for (const p of Object.keys(sys)) out[p] = { ...emus[p], system: sys[p], romDir: path.join(settings.romRoot, p) };
+  return out;
+}
+ipcMain.handle('console-info', () => consoleInfo());
+ipcMain.handle('open-emulator', async (e, p) => {
+  const exe = emulatorStatus(settings)[p]?.exe;
+  if (!exe) { toast('That emulator is not installed.', 'warn'); return; }
+  require('child_process').spawn(exe, [], { cwd: path.dirname(exe), detached: true, stdio: 'ignore' }).unref();
+});
+ipcMain.handle('open-rom-folder', (e, p) => {
+  const dir = path.join(settings.romRoot, p);
+  fs.mkdirSync(dir, { recursive: true });
+  shell.openPath(dir);
+});
+
+// ---- Homebrew store -------------------------------------------------------
+ipcMain.handle('store-list', () => homebrew.list(settings));
+ipcMain.handle('store-install', async (e, id) => {
+  try {
+    const { item, file } = await homebrew.install(id, settings, (done, total) => send('store-progress', { id, done, total }));
+    send('store-progress', { id, done: 1, total: 1, finished: true });
+    await rescan();
+    const g = library.games.find((x) => x.rom && path.resolve(x.rom) === path.resolve(file));
+    if (g) { g.tags = [...new Set([...(g.tags || []), 'Homebrew'])]; if (!g.titleOverride) { g.title = item.name; g.titleOverride = true; } persist(); pushGames(); }
+    toast(`${item.name} installed. It's in your ${item.platform.toUpperCase()} library.`, 'ok');
+    return { ok: true, gameId: g?.id };
+  } catch (err) {
+    send('store-progress', { id, error: err.message });
+    toast(`Install failed: ${err.message}`, 'error');
+    return { ok: false };
+  }
+});
+ipcMain.handle('store-remove', async (e, id) => {
+  const before = homebrew.list(settings).find((x) => x.id === id);
+  if (!before?.installed) return;
+  const { response } = await dialog.showMessageBox(win, { type: 'question', buttons: ['Remove', 'Cancel'], defaultId: 1, cancelId: 1, title: 'Remove homebrew', message: `Remove ${before.name}?`, detail: `Deletes ${before.dir}. Playtime is kept if you install it again.` });
+  if (response !== 0) return;
+  homebrew.remove(id, settings);
+  await rescan();
+  toast(`${before.name} removed.`);
+});
+ipcMain.handle('open-external', (e, url) => { if (/^https:\/\/github\.com\//.test(url)) shell.openExternal(url); });
+
 ipcMain.handle('fullscreen', (e, on) => win.setFullScreen(!!on));
 ipcMain.handle('quit', () => app.quit());
 
@@ -273,7 +333,7 @@ app.whenReady().then(() => {
   // Self-test: GL_SNAPSHOT=<file.png> [GL_JS=<script>] saves a screenshot after start-up and quits.
   if (process.env.GL_SNAPSHOT) {
     setTimeout(async () => {
-      if (process.env.GL_JS) await win.webContents.executeJavaScript(process.env.GL_JS).catch(() => {});
+      if (process.env.GL_JS) await win.webContents.executeJavaScript(process.env.GL_JS).then((r) => console.log('GL_JS result:', r), (err) => console.log('GL_JS error:', err.message));
       await new Promise((r) => setTimeout(r, 1500));
       fs.writeFileSync(process.env.GL_SNAPSHOT, (await win.webContents.capturePage()).toPNG());
       app.quit();

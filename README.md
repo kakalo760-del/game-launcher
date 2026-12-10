@@ -1,6 +1,6 @@
 # Game Launcher
 
-A personal launcher that puts every game on the PC in one window: standalone PC games, Steam, Riot, and PlayStation games (PS1, PS2, PS3, PSP) through emulators.
+A personal launcher that puts every game on the PC in one window: standalone PC games, Steam, Riot, and PlayStation games (PS1, PS2, PS3, PS4, PSP) through emulators, with a themed home screen per console and a store for free homebrew.
 Dark cover grid for the desk, full-screen **couch mode** for the controller. Built with Electron (plain HTML/CSS/JS).
 
 ## Documentation
@@ -23,6 +23,7 @@ On every start it scans the drives and downloads missing cover art in the backgr
 | Riot | `D:\Games\Riot Games` | Riot Client `--launch-product` |
 | PS1 / PS2 / PSP | `G:\ROMs\ps1`, `ps2`, `psp` | DuckStation / PCSX2 / PPSSPP, full screen |
 | PS3 | `G:\ROMs\ps3` | RPCS3 |
+| PS4 | `G:\ROMs\ps4` (game folders with `eboot.bin`) | shadPS4 |
 | Anything else | **＋ Add** → pick an `.exe` | that `.exe` |
 
 ## Features
@@ -47,7 +48,7 @@ On every start it scans the drives and downloads missing cover art in the backgr
 | | / | search |
 
 ## Emulators
-Portable copies live in `emulators\<name>` (not in git): DuckStation (PS1), PCSX2 2.8.2 (PS2), RPCS3 0.0.44 (PS3), PPSSPP 2.0 (PSP).
+Portable copies live in `emulators\<name>` (not in git): DuckStation (PS1), PCSX2 2.8.2 (PS2), RPCS3 0.0.44 (PS3), shadPS4 0.21.0 (PS4), PPSSPP 2.0 (PSP).
 BIOS and firmware files must come from your own consoles and are never committed. Setup details are in the [user guide](docs/USER-GUIDE.md#10-emulators).
 
 ## Dev

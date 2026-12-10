@@ -1,6 +1,6 @@
 # Game Launcher — User Guide
 
-One window for every game on this PC: standalone PC games, Steam, Riot, and PlayStation games (PS1, PS2, PS3, PSP) through emulators.
+One window for every game on this PC: standalone PC games, Steam, Riot, and PlayStation games (PS1, PS2, PS3, PS4, PSP) through emulators, plus a store for free PlayStation homebrew.
 Everything (the app, the library, playtime, covers, emulators, BIOS files) lives on **G:**, so it survives a Windows reinstall that wipes C:.
 
 ---
@@ -28,6 +28,7 @@ The launcher finds games on its own. Nothing has to be imported by hand.
 | **PS1** | `G:\ROMs\ps1` | DuckStation, full screen |
 | **PS2** | `G:\ROMs\ps2` | PCSX2, full screen |
 | **PS3** | `G:\ROMs\ps3` | RPCS3 |
+| **PS4** | `G:\ROMs\ps4` | shadPS4, full screen |
 | **PSP** | `G:\ROMs\psp` | PPSSPP, full screen |
 | **Your own** | **＋ Add** button → pick any `.exe`, `.bat`, `.lnk` or `.url` | that file |
 
@@ -38,6 +39,7 @@ The launcher finds games on its own. Nothing has to be imported by hand.
 | PS1 | `.cue` `.chd` `.pbp` `.m3u` `.iso` `.img` `.ecm` `.mds` |
 | PS2 | `.iso` `.chd` `.cso` `.zso` `.gz` `.bin` `.mdf` `.nrg` `.elf` `.001` |
 | PS3 | game folders containing `PS3_GAME\USRDIR\EBOOT.BIN` (or `USRDIR\EBOOT.BIN`), and `.iso` |
+| PS4 | dumped game folders (e.g. `CUSA12345`) containing `eboot.bin`, directly in `ps4` or one level deeper |
 | PSP | `.iso` `.cso` `.chd` `.pbp` `.elf` |
 
 Rules that keep the list clean:
@@ -45,7 +47,7 @@ Rules that keep the list clean:
 - If a folder has a `.cue`, its `.bin` track files are not listed separately.
 - If a folder has an `.m3u` playlist (multi-disc games), only the playlist is listed.
 - Names are tidied: `Driver 2 (USA) (Disc 1) (Rev 1).cue` shows as **Driver 2** with a **USA** tag.
-- PS3 folder games use the real title from `PARAM.SFO` when it exists.
+- PS3 and PS4 folder games use the real title from `PARAM.SFO` / `sce_sys\param.sfo` when it exists.
 
 ### Folders that are skipped
 Some folders in `D:\Games` are tools, not games. These are ignored by default (editable in Settings):
@@ -57,7 +59,7 @@ Some folders in `D:\Games` are tools, not games. These are ignored by default (e
 
 ```
 ┌ GAME LAUNCHER ─────────────── [Search] [Tag] [Sort] [+Add] [Rescan] [⚙] [🎮 Couch mode] ┐
-│ All · ★ Favorites · Recent · PC · Steam · Riot · PS1 · PS2 · PS3 · PSP · (Hidden) · (Missing) │
+│ All · ★ Favorites · Recent · PC · Steam · Riot · PS1 · PS2 · PS3 · PS4 · PSP · (Hidden) · (Missing) · 🛒 Store │
 ├──────────────────────────────────────────────────────────────┬────────────────────┤
 │  Continue playing  ▢ ▢ ▢ ▢                                    │   Details panel    │
 │  ▢ ▢ ▢ ▢ ▢ ▢ ▢   cover grid                                   │   (when a game is  │
@@ -65,7 +67,7 @@ Some folders in `D:\Games` are tools, not games. These are ignored by default (e
 └──────────────────────────────────────────────────────────────┴────────────────────┘
 ```
 
-- **Category tabs** (with a count on each): *All, Favorites, Recent, PC, Steam, Riot, PS1, PS2, PS3, PSP*.
+- **Category tabs** (with a count on each): *All, Favorites, Recent, PC, Steam, Riot, PS1, PS2, PS3, PS4, PSP*, and **🛒 Store** at the end.
   *Hidden* and *Missing* only appear when something is hidden or missing.
 - **Continue playing** row: the 10 most recently played games, shown on *All* when no search or tag filter is active.
 - **Search** (press `/`): matches title, tags, or a platform name (typing `ps2` shows PS2 games).
@@ -75,6 +77,23 @@ Some folders in `D:\Games` are tools, not games. These are ignored by default (e
   Games without art get a coloured tile with the title on it. Missing games are greyed out.
 - **Click** a tile → details panel. **Double-click** → play.
 - The blurred background follows the selected game's artwork.
+
+### Console home screens
+Opening a console tab (PS1, PS2, PS3, PS4, PSP) shows that console's own home screen above its games, and the whole window takes on that console's colours:
+
+| Console | Look |
+|---|---|
+| PS1 | warm grey, CRT scan-lines, typewriter-style title |
+| PS2 | deep night blue with glowing light columns |
+| PS3 | charcoal with silver sheen bands |
+| PS4 | navy blue with soft light circles |
+| PSP | glossy black with a chrome reflection |
+
+The designs are the launcher's own (no console logos or copies of Sony's menus). Each home screen shows:
+- the console's name, launch year and a one-line description;
+- **▶ Continue <last game>**, **⚙ Emulator settings** (opens the emulator on its own), **📁 Game folder** (opens `G:\ROMs\<console>`), **🛒 Homebrew** (opens the store on that console);
+- number of games (and how many are homebrew), total time played, most played, last played;
+- system status: whether the emulator is installed, whether the BIOS / firmware is in place, and where game files go.
 
 ---
 
@@ -93,7 +112,25 @@ Some folders in `D:\Games` are tools, not games. These are ignored by default (e
 
 ---
 
-## 5. Couch mode (controller)
+## 5. Homebrew store (🛒)
+
+The last tab, **🛒 Store**, is a small store of **free homebrew**: games and apps made by fans and shared for free by their authors. Each item downloads one file from the project's own GitHub release page.
+
+| Console | Item | What it is |
+|---|---|---|
+| PS1 | **Cave Story (PSX port)** | The freeware classic Cave Story, ported to the original PlayStation. Uses the USA disc image. |
+| PS2 | **wLaunchELF** | PS2 file manager / launcher (an app). In PCSX2 it may only show a black screen. |
+| PSP | **Spelunky PSP** | Open-source remake of the freeware Spelunky Classic. |
+| PS3 / PS4 | none yet | Almost all PS3/PS4 homebrew needs a modded real console or files from another game. |
+
+- Filter by console with the chips at the top right.
+- **⤓ Install** shows download progress, saves the file into `G:\ROMs\<console>\Homebrew\<name>\`, rescans, and adds the game to your library tagged **Homebrew**.
+- Once installed: **▶ Play** and **Remove** (asks first; deletes only that item's Homebrew folder). Playtime is kept if you install it again.
+- **Project page ↗** opens the project on GitHub.
+- Controller: move between cards, **A** install/play, **Y** project page, **B** back to *All*, **LB/RB** switch tabs.
+- The list comes from `G:\Game Launcher\store\catalog.json`. You can add entries there (see the developer guide). Only add software its authors share for free.
+
+## 6. Couch mode (controller)
 
 Press **🎮 Couch mode**, **F11**, or **Start (☰)** on a controller.
 The window goes full screen, tiles get bigger, the background shows the selected game's art, and a hint bar along the bottom shows the selected game and the buttons.
@@ -118,7 +155,7 @@ DuckStation and PCSX2 are set up so that the controller's **Guide / Home** butto
 
 ---
 
-## 6. Playtime tracking
+## 7. Playtime tracking
 
 When you press Play, the launcher watches for **any program running from that game's folder** (for emulators: the emulator's folder).
 
@@ -133,7 +170,7 @@ If a game file or folder moves (renamed folder, ROM moved out of a sub-folder), 
 
 ---
 
-## 7. Cover art
+## 8. Cover art
 
 1. **Steam games** get their art directly from Steam (portrait cover + wide background).
 2. **Other PC games** are looked up in the Steam store by name. Edition words are tried with and without (*"The Witcher 3 - Complete Edition"* → *"The Witcher 3"* → matches *"The Witcher 3: Wild Hunt"*). Only close name matches are accepted so the wrong game's art isn't used.
@@ -145,7 +182,7 @@ Art is saved in `G:\Game Launcher\data\art`.
 
 ---
 
-## 8. Save backups
+## 9. Save backups
 
 Backups use the same folder layout and `manifest.json` as **`D:\Games\_SaveBackups`**, so the backups made before the Windows reinstall keep working.
 
@@ -163,7 +200,7 @@ Backups use the same folder layout and `manifest.json` as **`D:\Games\_SaveBacku
 
 ---
 
-## 9. Settings (⚙)
+## 10. Settings (⚙)
 
 | Setting | Default |
 |---|---|
@@ -184,6 +221,7 @@ Default emulator options:
 | PS1 (DuckStation) | `-batch -fullscreen -- "{file}"` |
 | PS2 (PCSX2) | `-batch -fullscreen -- "{file}"` |
 | PS3 (RPCS3) | `--no-gui "{file}"` |
+| PS4 (shadPS4) | `-f true -g "{file}"` |
 | PSP (PPSSPP) | `--fullscreen "{file}"` |
 
 `-batch` makes DuckStation/PCSX2 close completely when you exit the game, which returns you to the launcher.
@@ -191,7 +229,7 @@ Default emulator options:
 
 ---
 
-## 10. Emulators
+## 11. Emulators
 
 All four are **portable** copies inside `G:\Game Launcher\emulators` (installed 2026-12-10, not stored in git):
 
@@ -200,21 +238,23 @@ All four are **portable** copies inside `G:\Game Launcher\emulators` (installed 
 | `duckstation` | DuckStation (PS1) | latest build | `portable.txt` | BIOS `SCPH1001.BIN` in `bios\`; setup wizard skipped; gamepad mapped (A/B/X/Y = Cross/Circle/Square/Triangle, D-pad, sticks, triggers, Start/Back); Guide = pause menu |
 | `pcsx2` | PCSX2 (PS2) | 2.8.2 | `portable.ini` | BIOS v2.00 USA/Europe/Japan in `bios\`, **Europe** selected; setup wizard skipped; gamepad mapped the same way; Guide = pause menu |
 | `rpcs3` | RPCS3 (PS3) | 0.0.44-20769 | always portable | Sony PS3 firmware installed |
+| `shadps4` | shadPS4 (PS4) | 0.21.0 | `user\` folder next to the exe | ready; some games need system modules from your own PS4 in `user\sys_modules` |
 | `ppsspp` | PPSSPP (PSP) | 2.0 | zip build, saves in `memstick\` | ready |
 
-Tested: Driver 2 (PS1) and FIFA 13 (PS2) run. PS3 and PSP have not been tested with a game yet.
+Tested: Driver 2 and Cave Story (PS1), FIFA 13 (PS2). PS3, PS4 and PSP have not been tested with a commercial game yet. PS4 emulation is still early, so many PS4 games won't run.
 
 To change emulator settings (graphics, resolution, controller), start the emulator's `.exe` directly from its folder; the launcher uses the same settings.
 BIOS and firmware files must come from your own consoles.
 
 ---
 
-## 11. Your data
+## 12. Your data
 
 | What | Where |
 |---|---|
 | Library (games, playtime, tags, favorites, save folders) | `G:\Game Launcher\data\library.json` |
 | Settings | `G:\Game Launcher\data\settings.json` |
+| Installed homebrew (store) | `G:\Game Launcher\data\homebrew-installed.json` |
 | Cover / background images | `G:\Game Launcher\data\art\` |
 | Emulators, their settings, memory cards, save states | `G:\Game Launcher\emulators\` |
 | PlayStation game files | `G:\ROMs\` |
@@ -224,7 +264,7 @@ Back up `data\` if you want to keep your library and playtime safe. Deleting `li
 
 ---
 
-## 12. After a Windows reinstall
+## 13. After a Windows reinstall
 
 1. Install the **Microsoft Visual C++ 2015–2022 Redistributable (x64)** (RPCS3 and PCSX2 need it).
 2. Install **Steam** to `C:\Program Files (x86)\Steam` and add the libraries `D:\SteamLibrary` and `H:\SteamLibrary` in Steam's settings.
@@ -234,7 +274,7 @@ Back up `data\` if you want to keep your library and playtime safe. Deleting `li
 
 ---
 
-## 13. Troubleshooting
+## 14. Troubleshooting
 
 | Problem | Fix |
 |---|---|

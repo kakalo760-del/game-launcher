@@ -283,7 +283,29 @@ npx electron .
 
 ---
 
-## 16. Known limitations / ideas
+## 16. Console home screens and homebrew store
+
+### Fronts (`renderer/fronts.js`)
+- `render()` in `app.js` sets `document.body.dataset.theme` to the console id (`ps1`…`psp`) or `store`. All theming is CSS: `body[data-theme="ps2"]` overrides `--accent`/`--accent-2` and sets `--front-bg` / `--front-pattern` on `#front`.
+- `renderFront()` draws `#front` for console tabs only: stats from `S.games`, then system status from `api.consoleInfo()` (cached 5 s).
+- `console-info` (main.js `consoleInfo()`): emulator status plus a system check per console — DuckStation/PCSX2 `bios\` has a BIOS file, RPCS3 `dev_flash\vsh\module\vsh.self` exists, shadPS4/PPSSPP report "optional"/"not needed".
+- `open-emulator` starts the emulator exe with no game; `open-rom-folder` opens (and creates) `<romRoot>\<console>`.
+
+### Store (`store/catalog.json`, `lib/homebrew.js`, `renderer/storeview.js`)
+- Catalog entry fields: `id`, `name`, `platform`, `kind` (`game`/`app`), `genre`, `author`, `license`, `description`, `controls`, `homepage`, `github` (`owner/repo`), `tag` (release tag, or `latest` if the project uses that tag name), `asset` (regex for the release file), `file` (name to save as), `size` (bytes, shown before download).
+- `install(id)`: GitHub API `releases/tags/<tag>` → matching asset → streams to `<file>.part` with progress (`store-progress` events) → renames. Saved in `<romRoot>\<platform>\Homebrew\<name>\`; recorded in `data/homebrew-installed.json`.
+- After install main.js rescans, tags the game `Homebrew` and sets its title to the catalog name.
+- `remove(id)` deletes only the folder the store recorded, and only if it equals the expected `Homebrew\<name>` path.
+- `open-external` only opens `https://github.com/...` URLs.
+- Only list software its authors distribute for free. Entries were checked by hand: Cave Story PSX (`fgsfdsfgs/doukutsupsx` v0.7), wLaunchELF (`ps2homebrew/wLaunchELF` `latest`), Spelunky PSP (`dbeef/spelunky-psp` v0.5).
+
+### PS4
+- Scanner: folders up to 2 levels under `<romRoot>\ps4` containing `eboot.bin`; title from `sce_sys\param.sfo`. Launch args `-f true -g "{file}"` where `{file}` is the `eboot.bin` path.
+
+### Self-test screenshots
+- With `GL_SNAPSHOT` set, the window renders off-screen (`show:false`, `offscreen:true`), so screenshots work when the window is covered. `GL_JS` results are printed as `GL_JS result:`.
+
+## 17. Known limitations / ideas
 
 - No packaged `.exe` yet (runs from `node_modules\electron`).
 - The launcher doesn't come back to the front when a game closes.

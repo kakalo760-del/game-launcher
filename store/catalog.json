@@ -1,0 +1,56 @@
+{
+  "about": "Free homebrew the launcher's Store can install. Each entry downloads one file from a project's own GitHub release. Only add software whose authors share it for free; no commercial games.",
+  "items": [
+    {
+      "id": "cave-story-psx",
+      "name": "Cave Story (PSX port)",
+      "platform": "ps1",
+      "kind": "game",
+      "genre": "Action-adventure platformer",
+      "author": "fgsfds (port) · Studio Pixel (original freeware)",
+      "license": "Freeware game, port source on GitHub",
+      "description": "The freeware classic Cave Story, ported to the original PlayStation from the CSE2 decompilation. Explore a cave world, find weapons and save the Mimiga. Completable from start to finish.",
+      "controls": "D-pad move · Cross jump · Square fire · Triangle/Circle switch weapon · L2 items · R2 map",
+      "homepage": "https://github.com/fgsfdsfgs/doukutsupsx",
+      "github": "fgsfdsfgs/doukutsupsx",
+      "tag": "v0.7",
+      "asset": "^doukutsu_r7_us\\.iso$",
+      "file": "Cave Story (PSX port) (USA).iso",
+      "size": 32565792
+    },
+    {
+      "id": "wlaunchelf",
+      "name": "wLaunchELF",
+      "platform": "ps2",
+      "kind": "app",
+      "genre": "File manager",
+      "author": "ps2homebrew",
+      "license": "Open source",
+      "description": "The classic PS2 file browser and ELF launcher. Browse memory cards and USB, copy files, run other homebrew. In PCSX2 it may only show a black screen, since it expects a real console.",
+      "controls": "D-pad navigate · Circle select · Cross back",
+      "homepage": "https://github.com/ps2homebrew/wLaunchELF",
+      "github": "ps2homebrew/wLaunchELF",
+      "tag": "latest",
+      "asset": "^BOOT\\.ELF$",
+      "file": "wLaunchELF.elf",
+      "size": 499860
+    },
+    {
+      "id": "spelunky-psp",
+      "name": "Spelunky PSP",
+      "platform": "psp",
+      "kind": "game",
+      "genre": "Roguelike platformer",
+      "author": "dbeef",
+      "license": "Open source remake of the freeware Spelunky Classic",
+      "description": "A from-scratch remake of the freeware Spelunky Classic for the PSP. Dive into randomly generated caves, grab treasure and try not to die.",
+      "controls": "D-pad move · Cross jump · Square whip · Circle bomb · Triangle rope",
+      "homepage": "https://github.com/dbeef/spelunky-psp",
+      "github": "dbeef/spelunky-psp",
+      "tag": "v0.5",
+      "asset": "^Spelunky_PSP\\.pbp$",
+      "file": "Spelunky PSP.pbp",
+      "size": 16217559
+    }
+  ]
+}
