@@ -1,0 +1,14 @@
+{
+  "name": "game-launcher",
+  "version": "0.1.0",
+  "description": "Personal launcher for PC games, Steam, Riot and PlayStation emulators (PS1/PS2/PS3/PSP).",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "check": "node scripts/scan-check.js"
+  },
+  "devDependencies": {
+    "electron": "^39.2.0"
+  }
+}

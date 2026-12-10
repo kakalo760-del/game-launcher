@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' file: data:; style-src 'self' 'unsafe-inline'; script-src 'self'">
+  <title>Game Launcher</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="backdrop"><div id="backdrop-img"></div></div>
+
+  <header id="top">
+    <div class="brand"><span class="mark"></span><span>Game&nbsp;Launcher</span></div>
+    <nav id="filters"></nav>
+    <div class="tools">
+      <input id="search" type="search" placeholder="Search  ( / )" autocomplete="off" spellcheck="false">
+      <select id="tag" title="Filter by tag"></select>
+      <select id="sort" title="Sort">
+        <option value="title">A–Z</option>
+        <option value="recent">Last played</option>
+        <option value="most">Most played</option>
+        <option value="added">Recently added</option>
+      </select>
+      <button id="btn-add" class="ghost" title="Add a game by its .exe">＋ Add</button>
+      <button id="btn-rescan" class="ghost" title="Scan the drives again">⟳ Rescan</button>
+      <button id="btn-settings" class="ghost" title="Settings">⚙</button>
+      <button id="btn-couch" class="accent" title="Full-screen controller mode (Start / F11)">🎮 Couch mode</button>
+    </div>
+  </header>
+
+  <main id="main">
+    <section id="recent-row" class="row hidden">
+      <h2>Continue playing</h2>
+      <div class="row-items"></div>
+    </section>
+    <div id="count"></div>
+    <section id="grid" tabindex="-1"></section>
+    <div id="empty" class="hidden"></div>
+  </main>
+
+  <aside id="detail" class="hidden"></aside>
+
+  <footer id="hints"></footer>
+  <div id="progress" class="hidden"><div class="bar"></div><span></span></div>
+  <div id="toasts"></div>
+
+  <dialog id="settings"></dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>
