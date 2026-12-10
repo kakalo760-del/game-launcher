@@ -175,8 +175,9 @@ If a game file or folder moves (renamed folder, ROM moved out of a sub-folder), 
 1. **Steam games** get their art directly from Steam (portrait cover + wide background).
 2. **Other PC games** are looked up in the Steam store by name. Edition words are tried with and without (*"The Witcher 3 - Complete Edition"* → *"The Witcher 3"* → matches *"The Witcher 3: Wild Hunt"*). Only close name matches are accepted so the wrong game's art isn't used.
 3. **PlayStation games, and anything not on Steam** (FIFA 12–17, GTA VI, League…): add a free **SteamGridDB API key** in Settings (steamgriddb.com → Preferences → API). Then **⚙ → Re-fetch all covers**.
-4. **Pick one from the web** (details panel → Artwork):
-   - **🔎 Search the web…** opens a window with a Bing image search for *"<game> <console> cover art"*. **Right-click a picture → Use as cover** (or *Use as background*). The window closes and the cover is saved. Right-click empty space to go *Back* or to search on SteamGridDB or Google instead.
+4. **Pick one yourself** (details panel → Artwork):
+   - **🖼 Pick cover…** shows the top 10 pictures from a web image search (*"<game> <console> cover"*, tall pictures only) right inside the launcher. **Click one and it's set.** Change the words and press Search for other results, or switch to **Background** to pick a wide background picture.
+   - **↓ Auto** runs the automatic search (Steam / SteamGridDB) again.
    - **📋 Paste cover**: in any browser, right-click a picture → *Copy image* (or copy an image link), then press Paste cover.
    - **Choose file…** uses an image already on your PC.
 

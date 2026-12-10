@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, dialog, shell, Menu, clipboard } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, shell, clipboard } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const { pathToFileURL } = require('url');
@@ -203,15 +203,8 @@ ipcMain.handle('pick-image', async (e, id, kind) => {
   persist(); pushGames();
 });
 
-// ---- Cover picker: an image search for the game; right-click a picture → Use as cover ----
+// ---- Covers picked by hand ----
 const PLATFORM_NAMES = { ps1: 'PS1', ps2: 'PS2', ps3: 'PS3', ps4: 'PS4', psp: 'PSP' };
-const COVER_SITES = {
-  google: (q) => `https://www.google.com/search?tbm=isch&q=${encodeURIComponent(q)}`,
-  bing: (q) => `https://www.bing.com/images/search?q=${encodeURIComponent(q)}`,
-  steamgriddb: (q) => `https://www.steamgriddb.com/search/grids?term=${encodeURIComponent(q)}`,
-};
-let coverWin = null;
-
 async function useImage(g, kind, src) {
   try {
     g[kind] = await art.saveImageFrom(g.id, kind, src);
@@ -226,41 +219,61 @@ async function useImage(g, kind, src) {
   }
 }
 
-ipcMain.handle('find-cover-web', (e, id, site = 'bing') => {
-  const g = byId(id);
-  if (!g) return;
-  const plat = PLATFORM_NAMES[g.platform];
-  const q = site === 'steamgriddb' ? g.title : `${g.title} ${plat ? plat + ' ' : ''}cover art`;
-  if (coverWin && !coverWin.isDestroyed()) coverWin.close();
-  coverWin = new BrowserWindow({
-    parent: win, width: 1280, height: 880, backgroundColor: '#0b0d12', autoHideMenuBar: true,
-    title: `Right-click a picture → "Use as cover" — ${g.title}`,
-    // A plain, sandboxed browser window: no access to the launcher's API.
-    ...(process.env.GL_SNAPSHOT ? { show: false } : {}),
-    webPreferences: { sandbox: true, contextIsolation: true, nodeIntegration: false, partition: 'persist:cover-search', offscreen: !!process.env.GL_SNAPSHOT },
-  });
-  const wc = coverWin.webContents;
-  coverWin.on('page-title-updated', (ev) => ev.preventDefault());
-  // Links that open new tabs load in the same window instead.
-  wc.setWindowOpenHandler(({ url }) => { if (/^https?:/.test(url)) wc.loadURL(url); return { action: 'deny' }; });
-  wc.on('context-menu', (ev, p) => {
-    const items = [];
-    if (p.mediaType === 'image' && p.srcURL) {
-      items.push(
-        { label: `Use as cover for ${g.title}`, click: async () => { if (await useImage(g, 'cover', p.srcURL) && coverWin && !coverWin.isDestroyed()) coverWin.close(); } },
-        { label: 'Use as background', click: () => useImage(g, 'hero', p.srcURL) },
-        { type: 'separator' },
-      );
+// ---- In-app cover picker: top 10 image results, shown inside the launcher ----
+// Loads the image results page in a hidden window and reads the first results (thumbnail + full-size link).
+async function searchCoverImages(query) {
+  const w = new BrowserWindow({ show: false, webPreferences: { sandbox: true, contextIsolation: true, nodeIntegration: false, partition: 'persist:cover-search', offscreen: true } });
+  try {
+    // Bing redirects to add its own parameters, which reports as an aborted load: ignore it and wait for results.
+    await w.loadURL(`https://www.bing.com/images/search?q=${encodeURIComponent(query)}&qft=+filterui:aspect-tall&form=IRFLTR`).catch(() => {});
+    const read = `[...document.querySelectorAll('a.iusc')].map((a) => { try { const m = JSON.parse(a.getAttribute('m')); return { full: m.murl, thumb: m.turl, title: m.t || '', page: m.purl || '' }; } catch { return null; } }).filter((x) => x && x.thumb)`;
+    let items = [];
+    for (let i = 0; i < 16 && items.length < 10; i++) {
+      items = await w.webContents.executeJavaScript(read).catch(() => []);
+      if (items.length < 10) await new Promise((r) => setTimeout(r, 500));
     }
-    items.push(
-      { label: 'Back', enabled: wc.navigationHistory.canGoBack(), click: () => wc.navigationHistory.goBack() },
-      { type: 'separator' },
-      ...Object.keys(COVER_SITES).filter((k) => k !== site).map((k) => ({ label: `Search on ${k === 'steamgriddb' ? 'SteamGridDB' : k[0].toUpperCase() + k.slice(1)}`, click: () => wc.loadURL(COVER_SITES[k](k === 'steamgriddb' ? g.title : q)) })),
-    );
-    Menu.buildFromTemplate(items).popup({ window: coverWin });
-  });
-  coverWin.on('closed', () => { coverWin = null; });
-  wc.loadURL(COVER_SITES[site] ? COVER_SITES[site](q) : COVER_SITES.bing(q));
+    return items.slice(0, 10);
+  } finally { w.destroy(); }
+}
+
+// Thumbnails come back as data: URLs so the launcher page never loads web content itself.
+async function toDataUrl(url) {
+  try {
+    const r = await fetch(url, { signal: AbortSignal.timeout(10000) });
+    const type = (r.headers.get('content-type') || '').split(';')[0];
+    if (!r.ok || !type.startsWith('image/')) return '';
+    return `data:${type};base64,${Buffer.from(await r.arrayBuffer()).toString('base64')}`;
+  } catch { return ''; }
+}
+
+ipcMain.handle('cover-candidates', async (e, id, query) => {
+  const g = byId(id);
+  if (!g) return { query: '', items: [] };
+  const plat = PLATFORM_NAMES[g.platform];
+  const q = (query || '').trim() || `${g.title} ${plat ? plat + ' ' : ''}cover`;
+  try {
+    const found = await searchCoverImages(q);
+    const items = (await Promise.all(found.map(async (x) => ({ ...x, img: await toDataUrl(x.thumb) })))).filter((x) => x.img);
+    return { query: q, items };
+  } catch (err) {
+    return { query: q, items: [], error: err.message };
+  }
+});
+
+// Full-size image first; if that site refuses, the (smaller) thumbnail still makes a usable cover.
+ipcMain.handle('use-cover-candidate', async (e, id, cand, kind = 'cover') => {
+  const g = byId(id);
+  if (!g || !cand) return false;
+  try {
+    g[kind] = await art.saveImageFrom(g.id, kind, cand.full);
+  } catch {
+    try { g[kind] = await art.saveImageFrom(g.id, kind, cand.thumb); } catch (err) { toast(`Couldn't use that image: ${err.message}`, 'error'); return false; }
+  }
+  if (kind === 'cover') g.artTried = true;
+  g[kind === 'hero' ? 'heroManual' : 'coverManual'] = true;
+  persist(); pushGames();
+  toast(`${kind === 'hero' ? 'Background' : 'Cover'} set for ${g.title}.`, 'ok');
+  return true;
 });
 
 // Paste: an image copied in any browser ("Copy image"), or a copied image link.
@@ -409,8 +422,6 @@ app.whenReady().then(() => {
       if (process.env.GL_JS) await win.webContents.executeJavaScript(process.env.GL_JS).then((r) => console.log('GL_JS result:', r), (err) => console.log('GL_JS error:', err.message));
       await new Promise((r) => setTimeout(r, 1500));
       fs.writeFileSync(process.env.GL_SNAPSHOT, (await win.webContents.capturePage()).toPNG());
-      if (coverWin && !coverWin.isDestroyed()) console.log('GL cover window:', coverWin.webContents.getURL());
-      if (coverWin && !coverWin.isDestroyed()) fs.writeFileSync(process.env.GL_SNAPSHOT.replace(/\.png$/i, '-cover.png'), (await coverWin.webContents.capturePage()).toPNG());
       app.quit();
     }, Number(process.env.GL_WAIT || 12000));
   }

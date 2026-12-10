@@ -192,8 +192,8 @@ Writes are atomic (`*.tmp` then rename).
 3. **SteamGridDB** (only with a key, only if no cover yet): autocomplete search → first 600×900 static grid + first static hero.
 - `fetchJson` retries 4 times with growing waits on errors/429 and then **throws**; main then skips the game *without* setting `artTried`, so it's retried next start. 404 returns `null`.
 - The background queue (`fetchMissingArt`) waits 500 ms between games and reports progress via the `progress` event.
-- **Manual picks** (`find-cover-web`, `paste-image`, `pick-image`) set `coverManual` / `heroManual`; the queue skips those games, even with *Re-fetch all*.
-- `find-cover-web` opens a sandboxed child `BrowserWindow` (no preload, partition `persist:cover-search`) on Bing Images; its context menu offers *Use as cover / background* for any image (`params.srcURL`), plus Back and other sites (SteamGridDB, Google). New-window links load in the same window.
+- **Manual picks** (`use-cover-candidate`, `paste-image`, `pick-image`) set `coverManual` / `heroManual`; the queue skips those games, even with *Re-fetch all*.
+- **Cover picker** (`renderer/coverpicker.js`, `#picker` dialog): `cover-candidates` loads Bing Images (`qft=+filterui:aspect-tall`) in a hidden sandboxed window (partition `persist:cover-search`), reads the first 10 `a.iusc` results (`m` attribute JSON: `murl` full image, `turl` thumbnail), and returns thumbnails as `data:` URLs so the launcher page never loads web content. `use-cover-candidate` saves the full image, falling back to the thumbnail if the image's site refuses.
 - `saveImageFrom(id, kind, src)` accepts an http(s) URL, a `data:image/…` URL or a PNG buffer (clipboard), checks the content type is an image (2 KB–25 MB), removes older files of that kind and saves `<id>-<kind>.<ext>`.
 
 ---

@@ -244,8 +244,8 @@ async function renderDetail() {
       </div>
       ${launchSec}
       <div class="sec"><h3>Artwork</h3>
-        <div class="actions" style="margin:0"><button id="d-art" title="Automatic search (Steam / SteamGridDB)">↓ Find cover</button><button id="d-web" title="Opens an image search; right-click a picture → Use as cover">🔎 Search the web…</button><button id="d-paste" title="Paste an image or image link you copied">📋 Paste cover</button><button id="d-cover">Choose file…</button><button id="d-hero">Choose background…</button></div>
-        <div class="muted" style="font-size:12px;margin-top:6px">No cover? <b>Search the web</b>, then right-click a picture and pick <b>Use as cover</b>.</div>
+        <div class="actions" style="margin:0"><button id="d-pick" class="accent" title="Shows the top 10 pictures from the web; click one">🖼 Pick cover…</button><button id="d-art" title="Automatic search (Steam / SteamGridDB)">↓ Auto</button><button id="d-paste" title="Paste an image or image link you copied">📋 Paste cover</button><button id="d-cover">Choose file…</button><button id="d-hero">Choose background…</button></div>
+        <div class="muted" style="font-size:12px;margin-top:6px">No cover? <b>Pick cover</b> shows the top 10 pictures from the web. Click one and it's set.</div>
       </div>
       <div class="sec"><h3>Saves</h3><div id="d-saves" class="muted">…</div>
         <div class="actions"><button class="pad-btn" id="d-backup">⤓ Back up</button><button class="pad-btn" id="d-restore">⤒ Restore</button><button id="d-addsave">＋ Save folder…</button></div>
@@ -279,7 +279,7 @@ async function renderDetail() {
   $('#d-exe-pick')?.addEventListener('change', (e) => upd({ exe: e.target.value }));
   $('#d-art').onclick = async (e) => { e.target.disabled = true; e.target.textContent = 'Searching…'; await api.fetchArt(id); };
   $('#d-cover').onclick = () => api.pickImage(id, 'cover');
-  $('#d-web').onclick = () => api.findCoverWeb(id);
+  $('#d-pick').onclick = () => openCoverPicker(id);
   $('#d-paste').onclick = () => api.pasteImage(id, 'cover');
   $('#d-hero').onclick = () => api.pickImage(id, 'hero');
   $('#d-addsave').onclick = () => api.addSaveFolder(id);
@@ -422,7 +422,7 @@ function padFocusDetail(i) {
 
 // One action vocabulary shared by keyboard and controller.
 function action(a) {
-  const dlgOpen = $('#settings').open;
+  const dlgOpen = $('#settings').open || $('#picker').open;
   if (dlgOpen) return;
   if (S.filter === 'store' && !['prev', 'next', 'couch'].includes(a)) return storeAction(a);
   if (S.detailOpen && S.couch) {
