@@ -47,9 +47,33 @@ async function rescan() {
   const old = new Map(library.games.map((g) => [g.id, g]));
   const now = new Date().toISOString();
   const next = [];
+  const foundIds = new Set(found.map((f) => f.id));
+  // A game that moved (renamed folder, ROM moved out of a subfolder…) gets a new id.
+  // Find its old entry so playtime, favorites, tags and saves carry over.
+  const key = (g) => (g.rom ? path.basename(g.rom).toLowerCase() : (g.scanTitle || g.title).toLowerCase().replace(/[^a-z0-9]/g, ''));
+  const takeOrphan = (f) => {
+    for (const o of old.values()) {
+      if (foundIds.has(o.id) || o.platform !== f.platform || key(o) !== key(f)) continue;
+      old.delete(o.id);
+      return o;
+    }
+    return null;
+  };
   for (const f of found) {
-    const prev = old.get(f.id);
-    const g = { ...f, addedAt: now, tags: [], saves: [] };
+    let prev = old.get(f.id);
+    const orphan = takeOrphan(f);
+    if (orphan && prev) {
+      // Both exist (it was already played from the new place): add the old stats into the new entry.
+      prev = { ...prev,
+        playtimeSec: (prev.playtimeSec || 0) + (orphan.playtimeSec || 0),
+        playCount: (prev.playCount || 0) + (orphan.playCount || 0),
+        lastPlayed: [prev.lastPlayed, orphan.lastPlayed].filter(Boolean).sort().pop(),
+        favorite: prev.favorite || orphan.favorite,
+        tags: [...new Set([...(prev.tags || []), ...(orphan.tags || [])])],
+        saves: [...new Set([...(prev.saves || []), ...(orphan.saves || [])])],
+        cover: prev.cover || orphan.cover, hero: prev.hero || orphan.hero };
+    } else if (orphan) prev = orphan;
+    const g = { ...f, scanTitle: f.title, addedAt: now, tags: [], saves: [] };
     if (prev) {
       for (const k of USER_FIELDS) if (prev[k] !== undefined) g[k] = prev[k];
       if (prev.titleOverride) { g.title = prev.title; g.titleOverride = true; }
