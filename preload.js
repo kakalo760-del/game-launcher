@@ -21,6 +21,8 @@ contextBridge.exposeInMainWorld('api', {
   saveSettings: invoke('save-settings'),
   pickFolder: invoke('pick-folder'),
   pickFile: invoke('pick-file'),
+  findCoverWeb: invoke('find-cover-web'),
+  pasteImage: invoke('paste-image'),
   consoleInfo: invoke('console-info'),
   openEmulator: invoke('open-emulator'),
   openRomFolder: invoke('open-rom-folder'),

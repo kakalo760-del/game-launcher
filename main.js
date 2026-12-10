@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, dialog, shell } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, shell, Menu, clipboard } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const { pathToFileURL } = require('url');
@@ -16,7 +16,7 @@ let settings = store.loadSettings();
 let library = store.loadLibrary();
 
 // Fields the user owns; a rescan never overwrites them.
-const USER_FIELDS = ['favorite', 'hidden', 'tags', 'playtimeSec', 'lastPlayed', 'playCount', 'cover', 'hero', 'saves', 'args', 'addedAt', 'artTried'];
+const USER_FIELDS = ['favorite', 'hidden', 'tags', 'playtimeSec', 'lastPlayed', 'playCount', 'cover', 'hero', 'saves', 'args', 'addedAt', 'artTried', 'coverManual', 'heroManual'];
 
 const byId = (id) => library.games.find((g) => g.id === id);
 const persist = () => store.saveLibrary(library);
@@ -104,14 +104,15 @@ async function fetchMissingArt(force = false) {
   if (artBusy) return;
   artBusy = true;
   try {
-    const todo = library.games.filter((g) => !g.missing && (force || (!g.cover && !g.artTried)));
+    // Covers the user picked themselves are never replaced.
+    const todo = library.games.filter((g) => !g.missing && !g.coverManual && (force || (!g.cover && !g.artTried)));
     let i = 0;
     for (const g of todo) {
       send('progress', { label: 'Cover art', done: i++, total: todo.length });
       let got;
       try { got = await art.fetchArt(g, settings); } catch { continue; } // network/rate limit: try again next time
       if (got.cover) g.cover = got.cover;
-      if (got.hero) g.hero = got.hero;
+      if (got.hero && !g.heroManual) g.hero = got.hero;
       g.artTried = true;
       await new Promise((r) => setTimeout(r, 500)); // be gentle with the store
       persist();
@@ -151,7 +152,7 @@ ipcMain.handle('fetch-art', (e, id) => {
     return art.fetchArt(g, settings).catch(() => { toast('Cover search failed (network or rate limit). Try again in a minute.', 'warn'); return null; }).then((got) => {
       if (!got) return;
       if (got.cover) g.cover = got.cover;
-      if (got.hero) g.hero = got.hero;
+      if (got.hero && !g.heroManual) g.hero = got.hero;
       g.artTried = true; persist(); pushGames();
       if (!got.cover) toast(`No cover found for ${g.title}. Pick an image instead${settings.steamGridDbKey ? '' : ', or add a SteamGridDB key in Settings'}.`, 'warn');
     });
@@ -198,7 +199,79 @@ ipcMain.handle('pick-image', async (e, id, kind) => {
   if (r.canceled || !r.filePaths[0]) return;
   const g = byId(id);
   g[kind] = art.importImage(id, kind, r.filePaths[0]);
+  g[kind === 'hero' ? 'heroManual' : 'coverManual'] = true;
   persist(); pushGames();
+});
+
+// ---- Cover picker: an image search for the game; right-click a picture → Use as cover ----
+const PLATFORM_NAMES = { ps1: 'PS1', ps2: 'PS2', ps3: 'PS3', ps4: 'PS4', psp: 'PSP' };
+const COVER_SITES = {
+  google: (q) => `https://www.google.com/search?tbm=isch&q=${encodeURIComponent(q)}`,
+  bing: (q) => `https://www.bing.com/images/search?q=${encodeURIComponent(q)}`,
+  steamgriddb: (q) => `https://www.steamgriddb.com/search/grids?term=${encodeURIComponent(q)}`,
+};
+let coverWin = null;
+
+async function useImage(g, kind, src) {
+  try {
+    g[kind] = await art.saveImageFrom(g.id, kind, src);
+    if (kind === 'cover') g.artTried = true;
+    g[kind === 'hero' ? 'heroManual' : 'coverManual'] = true;
+    persist(); pushGames();
+    toast(`${kind === 'hero' ? 'Background' : 'Cover'} set for ${g.title}.`, 'ok');
+    return true;
+  } catch (err) {
+    toast(`Couldn't use that image: ${err.message}`, 'error');
+    return false;
+  }
+}
+
+ipcMain.handle('find-cover-web', (e, id, site = 'bing') => {
+  const g = byId(id);
+  if (!g) return;
+  const plat = PLATFORM_NAMES[g.platform];
+  const q = site === 'steamgriddb' ? g.title : `${g.title} ${plat ? plat + ' ' : ''}cover art`;
+  if (coverWin && !coverWin.isDestroyed()) coverWin.close();
+  coverWin = new BrowserWindow({
+    parent: win, width: 1280, height: 880, backgroundColor: '#0b0d12', autoHideMenuBar: true,
+    title: `Right-click a picture → "Use as cover" — ${g.title}`,
+    // A plain, sandboxed browser window: no access to the launcher's API.
+    ...(process.env.GL_SNAPSHOT ? { show: false } : {}),
+    webPreferences: { sandbox: true, contextIsolation: true, nodeIntegration: false, partition: 'persist:cover-search', offscreen: !!process.env.GL_SNAPSHOT },
+  });
+  const wc = coverWin.webContents;
+  coverWin.on('page-title-updated', (ev) => ev.preventDefault());
+  // Links that open new tabs load in the same window instead.
+  wc.setWindowOpenHandler(({ url }) => { if (/^https?:/.test(url)) wc.loadURL(url); return { action: 'deny' }; });
+  wc.on('context-menu', (ev, p) => {
+    const items = [];
+    if (p.mediaType === 'image' && p.srcURL) {
+      items.push(
+        { label: `Use as cover for ${g.title}`, click: async () => { if (await useImage(g, 'cover', p.srcURL) && coverWin && !coverWin.isDestroyed()) coverWin.close(); } },
+        { label: 'Use as background', click: () => useImage(g, 'hero', p.srcURL) },
+        { type: 'separator' },
+      );
+    }
+    items.push(
+      { label: 'Back', enabled: wc.navigationHistory.canGoBack(), click: () => wc.navigationHistory.goBack() },
+      { type: 'separator' },
+      ...Object.keys(COVER_SITES).filter((k) => k !== site).map((k) => ({ label: `Search on ${k === 'steamgriddb' ? 'SteamGridDB' : k[0].toUpperCase() + k.slice(1)}`, click: () => wc.loadURL(COVER_SITES[k](k === 'steamgriddb' ? g.title : q)) })),
+    );
+    Menu.buildFromTemplate(items).popup({ window: coverWin });
+  });
+  coverWin.on('closed', () => { coverWin = null; });
+  wc.loadURL(COVER_SITES[site] ? COVER_SITES[site](q) : COVER_SITES.bing(q));
+});
+
+// Paste: an image copied in any browser ("Copy image"), or a copied image link.
+ipcMain.handle('paste-image', async (e, id, kind = 'cover') => {
+  const g = byId(id);
+  if (!g) return;
+  const img = clipboard.readImage();
+  if (!img.isEmpty()) return useImage(g, kind, img.toPNG());
+  const text = clipboard.readText().trim();
+  if (/^(https?:|data:image\/)/i.test(text)) return useImage(g, kind, text);
+  toast('Nothing to paste. In a browser, right-click a picture → "Copy image", then press Paste.', 'warn');
 });
 
 ipcMain.handle('add-game', async () => {
@@ -336,6 +409,8 @@ app.whenReady().then(() => {
       if (process.env.GL_JS) await win.webContents.executeJavaScript(process.env.GL_JS).then((r) => console.log('GL_JS result:', r), (err) => console.log('GL_JS error:', err.message));
       await new Promise((r) => setTimeout(r, 1500));
       fs.writeFileSync(process.env.GL_SNAPSHOT, (await win.webContents.capturePage()).toPNG());
+      if (coverWin && !coverWin.isDestroyed()) console.log('GL cover window:', coverWin.webContents.getURL());
+      if (coverWin && !coverWin.isDestroyed()) fs.writeFileSync(process.env.GL_SNAPSHOT.replace(/\.png$/i, '-cover.png'), (await coverWin.webContents.capturePage()).toPNG());
       app.quit();
     }, Number(process.env.GL_WAIT || 12000));
   }
